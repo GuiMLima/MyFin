@@ -82,6 +82,7 @@ async def get_CDI_rate(
 
 if __name__ == "__main__":
     import asyncio
+    import pandas as pd
 
     async def main():
         data_selic, data_ipca, data_cdi = await asyncio.gather(
@@ -90,16 +91,7 @@ if __name__ == "__main__":
             get_CDI_rate(),
         )
         
-        print(f"Records fetched for Selic:{len(data_selic)}")
-        print("First:", data_selic[0])
-        print("Latest:", data_selic[-1])
-
-        print (f"Records fetched for IPCA:{len(data_ipca)}")
-        print("First:", data_ipca[0])
-        print("Latest:", data_ipca[-1])
-
-        print (f"Records fetched for CDI:{len(data_cdi)}")
-        print("First:", data_cdi[0])
-        print("Latest:", data_cdi[-1])
+        df = pd.DataFrame(data_selic)
+        print(df.head())
         
     asyncio.run(main())
