@@ -12,22 +12,32 @@ async def main():
 
     # Cria uma tabela para cada indicador
     df_selic = pd.DataFrame(data_selic)
-    df_ipca = pd.DataFrame(data_cdi)
+    df_selic["indicator"] = "SELIC"
+    df_selic["unit"] = "% a.a."
+
+    df_ipca = pd.DataFrame(data_ipca)
+    df_ipca["indicator"] = "IPCA_12M"
+    df_ipca["unit"] = "% 12M"
+    
     df_cdi = pd.DataFrame(data_cdi)
+    df_cdi["indicator"] = "CDI"
+    df_cdi["unit"] = "% a.a."
 
     # Garante os tipos (data e número) em cada uma
     for df in (df_selic, df_ipca, df_cdi):
         df["date"] = pd.to_datetime(df["date"])
         df["value"] = pd.to_numeric(df["value"])
 
-    print("SELIC:")
-    print(df_selic.head())
-
-    print("\nIPCA:")
-    print(df_ipca.head())
-
-    print("\nCDI:")
-    print(df_cdi.head()) 
+    df_final = pd.concat([df_selic, df_ipca, df_cdi], ignore_index=True)
+    
+    df_final = df_final[["date", "indicator", "value", "unit"]]
+    
+    print(df_final.info())
+    print(df_final.head())
+    print(df_final[df_final["indicator"] == "IPCA_12M"])
+    print(df_final.tail())
+    print(df_final.isnull().sum()) 
+    
 
 if __name__ == "__main__":
     asyncio.run(main())
