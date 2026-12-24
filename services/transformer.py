@@ -1,13 +1,18 @@
 import pandas as pd
 import asyncio
 from services.bcb_client import get_selic_target, get_ipca, get_CDI_rate
+from datetime import date
 
-async def main():
+async def get_indicators_dataframe(
+    start_date: date | None = None,
+    end_date: date | None = None,        
+) -> pd.DataFrame:
+    
     # Busca os 3 indicadores reais do Banco Central em paralelo
     data_selic, data_ipca, data_cdi = await asyncio.gather(
-        get_selic_target(),
-        get_ipca(),
-        get_CDI_rate(),
+        get_selic_target(start_date=start_date, end_date=end_date),
+        get_ipca(start_date=start_date, end_date=end_date),
+        get_CDI_rate(start_date=start_date, end_date=end_date),
     )
 
     # Cria uma tabela para cada indicador
@@ -29,15 +34,13 @@ async def main():
         df["value"] = pd.to_numeric(df["value"])
 
     df_final = pd.concat([df_selic, df_ipca, df_cdi], ignore_index=True)
+
+    df_final = df_final.dropna()
     
     df_final = df_final[["date", "indicator", "value", "unit"]]
     
-    print(df_final.info())
-    print(df_final.head())
-    print(df_final[df_final["indicator"] == "IPCA_12M"])
-    print(df_final.tail())
-    print(df_final.isnull().sum()) 
+    return df_final 
     
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    asyncio.run(get_indicators_dataframe())
